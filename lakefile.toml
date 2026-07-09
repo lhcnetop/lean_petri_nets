@@ -1,0 +1,27 @@
+name = "cslib-petrinet"
+version = "0.1.0"
+keywords = ["petri-nets", "concurrency", "cslib"]
+defaultTargets = ["PetriNet"]
+
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "29af5245bafea7d69fdca69591450f60b916ed71"
+
+[[require]]
+name = "cslib"
+scope = "leanprover"
+rev = "main"
+
+[[lean_lib]]
+name = "PetriNet"
+
+[[lean_lib]]
+name = "PetriNetTests"
+leanOptions = {weak.linter.style.header = false}
