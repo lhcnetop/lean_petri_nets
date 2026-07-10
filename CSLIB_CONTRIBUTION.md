@@ -74,12 +74,64 @@ nome de `lean_lib` (nosso `CslibTests` local colidindo com o `CslibTests` do
 próprio pacote `cslib` como dependência) só rodando o build aqui. É plausível
 que o linter/shake real encontrem mais coisas.
 
+## Precedentes observados (investigação em 2026-07-10)
+
+Zulip é uma SPA — não dá pra ler as threads via fetch simples (só vem casca da
+página sem login). Reconstruí o que aconteceu a partir dos comentários nos PRs
+do GitHub, que linkam e resumem as discussões.
+
+**Nem toda contribuição grande passa por um Zulip prévio formal.** PRs como
+[#400](https://github.com/leanprover/cslib/pull/400) (complexity theory) e
+[#404](https://github.com/leanprover/cslib/pull/404) (cryptography, draft) —
+áreas novas, sem sobreposição com Mathlib — foram abertos direto como PR (um
+deles como draft), sem thread de coordenação prévia visível. A discussão
+técnica (design de API, motivação, PRs relacionados de terceiros) aconteceu
+toda nos comentários do próprio PR, de forma iterativa.
+
+**Quando teve Zulip prévio de verdade, foi porque a área é contenciosa.**
+[PR #503](https://github.com/leanprover/cslib/pull/503) ("basic graph
+definitions") é o caso oposto: gerou uma
+[thread dedicada no Zulip](https://leanprover.zulipchat.com/#narrow/channel/513188-CSLib/topic/New.20graph.20definitions)
+porque diverge deliberadamente das definições de grafo do Mathlib, e havia
+outro PR concorrente (#427) com abordagem diferente. Um revisor chegou a
+escrever "I really do not feel that the Zulip thread has converged on
+accepting this PR" — meses depois (thread de maio, ainda sem merge em
+julho), com `CHANGES_REQUESTED` de um mantenedor e `APPROVED` de outro ao
+mesmo tempo. Também existe uma reunião online recorrente do CSLib além do
+Zulip — um dos mantenedores pediu explicitamente que o resumo da reunião
+fosse postado de volta na thread do Zulip, "especially when there is already
+an ongoing thread".
+
+**Padrão do PR em si**, tirado do `#503`: abre com uma seção **Design**
+explicando as escolhas e comparando com alternativas (Mathlib, PR
+concorrente) — não só "o que" mas "por que assim e não do outro jeito". Isso
+importa mais pra área contenciosa, mas é bom hábito de qualquer forma.
+
+**Estrutura de governança** (`GOVERNANCE.md`): steering committee (visão/
+financiamento) + maintainer team, com lead maintainer, technical leads,
+"area maintainers" donos de áreas específicas (hoje: lambda calculus,
+algoritmos/estruturas de dados, lógica, CI/CD), e reviewers. Não existe hoje
+um area maintainer óbvio para "modelos de concorrência" fora do próprio
+Fabrizio Montesi (autor de CCS) — vale endereçar a proposta a ele ou ao canal
+geral, não a uma pessoa específica de "Petri nets".
+
+**Conclusão prática para nós**: Petri Nets não compete com nada existente no
+Mathlib ou no CSLib (confirmado: nenhuma issue/PR com "petri"), então o caso
+mais provável é o do #400/#404 — abrir com uma proposta enxuta (nosso
+`PROPOSAL.md` já serve) e deixar a iteração técnica acontecer nos comentários
+do PR, sem precisar esperar um consenso formal de Zulip antes de codar mais.
+Ainda vale postar o `PROPOSAL.md` — é rápido e barato, e cobre a recomendação
+do `CONTRIBUTING.md` — mas não é o gargalo que eu imaginava antes de olhar os
+precedentes reais.
+
 ## Antes de abrir o PR
 
 - [ ] **Coordenar primeiro.** `CONTRIBUTING.md` pede explicitamente discussão
       prévia (Zulip ou issue) para "novos frameworks fundacionais" antes de
-      investir em um PR completo — `PTNet` se qualifica. Rascunho em
-      [`PROPOSAL.md`](./PROPOSAL.md), ainda não postado.
+      investir em um PR completo — `PTNet` se qualifica, mas ver "Precedentes
+      observados" acima: na prática, pra uma área sem sobreposição/disputa
+      como Petri Nets, isso tende a ser rápido, não um bloqueio longo.
+      Rascunho em [`PROPOSAL.md`](./PROPOSAL.md), ainda não postado.
 - [ ] Verificar se já não existe issue/PR sobre Petri Nets no CSLib — checado
       via `gh issue/pr list --repo leanprover/cslib --search "petri"` em
       2026-07-09: nada encontrado.
