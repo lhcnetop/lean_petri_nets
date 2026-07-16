@@ -150,12 +150,14 @@ precedentes reais.
   > `public import` convention. All Lean code was compiled and reviewed by a
   > human (Luis Henrique Costa Neto) before inclusion.
 
-## Decisões em aberto (não são minhas de tomar sozinho)
+## Decisões
 
-- Vale adicionar `BehaviouralTheory.lean` (equivalências específicas de redes,
-  ex.: bisimulação preservada por certas transformações) antes do primeiro PR,
-  ou o PR inicial fica só com `Basic`/`Semantics` (definição + conexão a `LTS`,
-  sem teoria comportamental)?
-- Vale propor "safety"/"boundedness"/invariantes de lugar (comuns na literatura
-  de redes de Petri) como próximo passo dentro do mesmo working group, ou isso
-  é conversa pra depois da coordenação inicial?
+- **Decidido (2026-07-16): PR inicial fica só com `Basic`/`Semantics`**
+  (definição + conexão a `LTS`), sem `BehaviouralTheory.lean`. Teoria
+  comportamental (bisimulação preservada por transformações, etc.) fica para
+  um PR subsequente, se fizer sentido.
+- Em aberto: vale propor "safety"/"boundedness"/invariantes de lugar como
+  próximo passo dentro do mesmo working group, ou isso é conversa pra depois
+  da coordenação inicial? (Adiado: antes disso, o próximo passo real é
+  formalizar a semântica operacional de referência do lado EOS/dissertação,
+  que agora vive em `LeanExample`, não neste repo.)
