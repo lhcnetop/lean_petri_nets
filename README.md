@@ -15,13 +15,19 @@ de coordenação com os mantenedores do CSLib.
 - `PetriNet/Semantics.lean` — `PTNet.toLTS`, conectando ao framework `LTS` do
   CSLib, com prova de que `Reachable` coincide com `LTS.CanReach`.
 - `PetriNetTests/PetriNet.lean` — testes concretos (`loopNet`, `transferNet`).
+- `EOS/Basic.lean`, `EOS/Equivalence.lean` — formalização do Capítulo 4 da
+  dissertação de mestrado (equivalência/bisimulação entre Elementary Object
+  Systems sob semântica de referência e redes P/T), construída sobre
+  `Cslib.PetriNet.PTNet`. Conteúdo da dissertação, **fora do escopo do PR**
+  planejado para o CSLib (que fica só em `PetriNet/`/`PetriNetTests/`, ver
+  `CSLIB_CONTRIBUTION.md`).
 
 Sem `sorry`. Build limpo contra `cslib` na revisão `main`.
 
 ## Build
 
 ```
-lake build PetriNet PetriNetTests
+lake build PetriNet PetriNetTests EOS
 ```
 
 ## Status

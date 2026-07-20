@@ -158,6 +158,13 @@ precedentes reais.
   um PR subsequente, se fizer sentido.
 - Em aberto: vale propor "safety"/"boundedness"/invariantes de lugar como
   próximo passo dentro do mesmo working group, ou isso é conversa pra depois
-  da coordenação inicial? (Adiado: antes disso, o próximo passo real é
-  formalizar a semântica operacional de referência do lado EOS/dissertação,
-  que agora vive em `LeanExample`, não neste repo.)
+  da coordenação inicial?
+- **Atualização (2026-07-20): a formalização EOS/dissertação foi movida para
+  cá** (`EOS/Basic.lean`, `EOS/Equivalence.lean`, namespace `Dissertation`,
+  reusando `Cslib.PetriNet.PTNet` em vez de uma struct `PTNet` local
+  duplicada — a duplicata em `LeanExample/Dissertation/PetriNet.lean` foi
+  removida). Antes disso vivia em `LeanExample`, um repo separado. Segue
+  **fora do escopo do PR inicial** para o CSLib, que continua só
+  `Basic`/`Semantics` (ver decisão acima) — o teorema principal
+  (`eos_bisimulation`) está provado, zero `sorry`, build limpo
+  (`lake build EOS`).

@@ -1,7 +1,7 @@
 name = "cslib-petrinet"
 version = "0.1.0"
 keywords = ["petri-nets", "concurrency", "cslib"]
-defaultTargets = ["PetriNet"]
+defaultTargets = ["PetriNet", "EOS"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -21,6 +21,9 @@ rev = "main"
 
 [[lean_lib]]
 name = "PetriNet"
+
+[[lean_lib]]
+name = "EOS"
 
 [[lean_lib]]
 name = "PetriNetTests"
