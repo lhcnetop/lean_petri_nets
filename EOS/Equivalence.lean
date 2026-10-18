@@ -10,11 +10,19 @@ public import EOS.Basic
 public import Cslib.Foundations.Semantics.LTS.Bisimulation
 
 /-!
-# Teorema principal da dissertação
+# Equivalence of EOS under reference semantics and P/T nets
 
-**Teorema (Cap. 4):** Dado um EOS, existe uma rede P/T (`Cslib.PetriNet.PTNet`) cuja
-relação de marcações equivalentes é uma bisimulação entre os sistemas de transição
-gerados.
+**Main theorem.** For every EOS `E` under reference semantics, the relation between an EOS
+marking and its equivalent marking in the P/T net `eosEquivNet E` is a bisimulation between
+the labelled transition systems they generate, with identical labels on both sides.
+
+## Main statements
+
+- `eosEquivNet_enabled_iff`: an action is enabled in the EOS iff the corresponding
+  transition is enabled in the equivalent net.
+- `eosEquivNet_fire_eq`: firing commutes with the translation of markings.
+- `eos_bisimulation`: the main theorem.
+- `eosToPTMarking_injective`: the translation of markings is injective.
 -/
 
 @[expose] public section
@@ -25,11 +33,13 @@ open Cslib.PetriNet
 
 variable {k : ℕ} (E : EOS k)
 
-/-- Relação de estados equivalentes entre EOS e rede P/T achatada. -/
+/-- An EOS marking and a marking of the equivalent P/T net are related iff the latter is
+the translation of the former. -/
 def eosStateRel (m : EOSMarking E) (m' : Marking (EOSPlaces E)) : Prop :=
   m' = eosToPTMarking E m
 
-/-- O disparo na rede equivalente corresponde ao disparo no EOS, ponto a ponto. -/
+/-- Firing an action in the equivalent net corresponds to firing it in the EOS, place by
+place. -/
 theorem eosEquivNet_fire_eq (m : EOSMarking E) (a : EOSAction k E.T_sys E.T_obj)
     (ha : a.Valid E) :
     (eosEquivNet E).fire (eosToPTMarking E m) ⟨a, ha⟩ = eosToPTMarking E (a.fire E m) := by
@@ -50,8 +60,8 @@ theorem eosEquivNet_fire_eq (m : EOSMarking E) (a : EOSAction k E.T_sys E.T_obj)
     · rw [Function.update_of_ne hij]
       simp [hij]
 
-/-- A habilitação de uma ação no EOS corresponde à habilitação da ação (tratada como
-transição) na rede P/T equivalente. -/
+/-- An action is enabled in the EOS iff it is enabled, as a transition, in the equivalent
+P/T net. -/
 theorem eosEquivNet_enabled_iff (m : EOSMarking E) (a : EOSAction k E.T_sys E.T_obj)
     (ha : a.Valid E) :
     (eosEquivNet E).Enabled (eosToPTMarking E m) ⟨a, ha⟩ ↔ a.Enabled E m := by
@@ -97,7 +107,8 @@ theorem eosEquivNet_enabled_iff (m : EOSMarking E) (a : EOSAction k E.T_sys E.T_
         | some t => intro hobj; exact hobj p
       · simp [hij, eosEquivNet, eosToPTMarking]
 
-/-- Enunciado do teorema principal (Capítulo 4). -/
+/-- **Main theorem.** The relation `eosStateRel E` is a bisimulation between the LTS of the
+EOS and the LTS of its equivalent P/T net. -/
 theorem eos_bisimulation :
     Cslib.LTS.IsBisimulation (eosToLTS E) (PTNet.toLTS (eosEquivNet E)) (eosStateRel E) := by
   intro m m' hrel a
@@ -113,7 +124,7 @@ theorem eos_bisimulation :
     change n' = eosToPTMarking E (a.fire E m)
     rw [← hfire', eosEquivNet_fire_eq E m a ha]
 
-/-- Lema auxiliar: a construção de marcação é injetiva. -/
+/-- The translation of markings is injective. -/
 theorem eosToPTMarking_injective (m₁ m₂ : EOSMarking E) :
     eosToPTMarking E m₁ = eosToPTMarking E m₂ → m₁ = m₂ := by
   intro h

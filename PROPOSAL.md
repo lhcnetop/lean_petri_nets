@@ -1,55 +1,54 @@
-# Rascunho: proposta de coordenação para Petri Nets no CSLib
+# Draft: coordination proposal for Petri nets in CSLib
 
-Status: **rascunho, não postado ainda**. Formato segue o que `CONTRIBUTING.md`
-pede para propor trabalho novo (seção "Proposing a new working group" /
+Status: **draft, not posted yet**. The format follows what `CONTRIBUTING.md`
+asks for when proposing new work (sections "Proposing a new working group" /
 "Before you start: coordination to avoid rework").
 
-Postar em: [Lean Zulip, canal do CSLib](https://leanprover.zulipchat.com/) ou
-como issue em [`leanprover/cslib`](https://github.com/leanprover/cslib/issues).
+Post to: [Lean Zulip, CSLib channel](https://leanprover.zulipchat.com/) or
+as an issue in [`leanprover/cslib`](https://github.com/leanprover/cslib/issues).
 
 ---
 
 **Topic**
 
-Place/Transition nets (P/T nets), o modelo clássico de Petri Nets (Reisig 1985,
-Peterson 1981), como uma nova linguagem/formalismo em `Cslib.Languages`, no
-mesmo espírito de `Cslib.CCS`.
+Place/Transition nets (P/T nets), the classical Petri net model (Reisig 1985,
+Peterson 1981), as a new language/formalism in `Cslib.Languages`, in the
+same spirit as `Cslib.CCS`.
 
-Definições centrais: `PTNet P T` (rede com lugares `P` e transições `T`,
-descrita por pesos de pré/pós-condição), `Enabled`/`fire` (regra de disparo),
-`Reachable` (alcançabilidade, definida indutivamente), e uma instância de
-`LTS` conectando o disparo de rede ao framework de sistemas de transição
-rotulados já existente no CSLib (`PTNet.toLTS`, com prova de que
-`PTNet.Reachable` coincide com `LTS.CanReach` sobre essa instância).
+Core definitions: `PTNet P T` (a net with places `P` and transitions `T`,
+described by pre-/post-condition weights), `Enabled`/`fire` (the firing rule),
+`Reachable` (reachability, defined inductively), and an `LTS` instance
+connecting net firing to the labelled transition system framework already in
+CSLib (`PTNet.toLTS`, with a proof that `PTNet.Reachable` coincides with
+`LTS.CanReach` on this instance).
 
-Já existe um protótipo funcional, sem `sorry`, buildando contra a revisão
-atual (`main`) do CSLib — ver repositório [link a preencher quando o repo
-privado existir].
+A working prototype already exists, with no `sorry`, building against the
+current (`main`) revision of CSLib — see repository [link to be filled in].
 
 **Execution plan**
 
-1. PR inicial: `Cslib/Languages/PetriNet/{Basic,Semantics}.lean` +
-   `CslibTests/PetriNet.lean` — só a definição do modelo, regra de disparo,
-   alcançabilidade, e a ponte para `LTS`. Sem teoria comportamental ainda.
-2. PRs subsequentes (sujeitos a discussão): invariantes/lugares-limitados
-   (safety, boundedness — propriedades padrão da literatura de redes de
-   Petri), e possivelmente uma `BehaviouralTheory.lean` no estilo de
-   `Cslib.CCS.BehaviouralTheory` se fizer sentido para o domínio.
-3. Cada PR roda os checks padrão do CSLib (`checkInitImports`, `mk_all`,
-   `shake`, `lint`, `lint-style`) antes de submeter.
+1. Initial PR: `Cslib/Languages/PetriNet/{Basic,Semantics}.lean` +
+   `CslibTests/PetriNet.lean` — only the model definition, firing rule,
+   reachability, and the bridge to `LTS`. No behavioural theory yet.
+2. Subsequent PRs (subject to discussion): invariants/bounded places
+   (safety, boundedness — standard properties in the Petri net
+   literature), and possibly a `BehaviouralTheory.lean` in the style of
+   `Cslib.CCS.BehaviouralTheory` if it makes sense for the domain.
+3. Each PR runs the standard CSLib checks (`checkInitImports`, `mk_all`,
+   `shake`, `lint`, `lint-style`) before submission.
 
 **Collaborators**
 
-Trabalho solo até o momento (Luis Henrique Costa Neto), com assistência de
-Claude Code para a formalização — será divulgado na descrição do PR conforme
-a política de uso de IA do Mathlib/CSLib.
+Solo work so far (Luis Henrique Costa Neto), with assistance from
+Claude Code for the formalization — this will be disclosed in the PR description
+in accordance with the Mathlib/CSLib AI usage policy.
 
-**Perguntas para os mantenedores**
+**Questions for the maintainers**
 
-- `Cslib.Languages.PetriNet` é o lugar certo, ou faz mais sentido em
-  `Cslib.Foundations.Semantics` por ser mais "framework genérico" do que
-  "linguagem" no sentido de CCS/lambda-calculus?
-- Já existe algum trabalho em andamento ou discutido sobre redes de Petri que
-  eu deveria conhecer antes de seguir? (Busquei issues/PRs com "petri" no
-  repositório em 2026-07-09 e não achei nada, mas pode ter ficado de fora da
-  busca ou estar em discussão só no Zulip.)
+- Is `Cslib.Languages.PetriNet` the right place, or does it make more sense in
+  `Cslib.Foundations.Semantics`, being more of a "generic framework" than a
+  "language" in the sense of CCS/lambda calculus?
+- Is there any ongoing or previously discussed work on Petri nets that I
+  should be aware of before going further? (I searched issues/PRs for "petri" in
+  the repository on 2026-07-09 and found nothing, but something may have been
+  missed by the search or be discussed only on Zulip.)
