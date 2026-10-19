@@ -74,63 +74,11 @@ name collision (our local `CslibTests` clashing with the `CslibTests` of the
 `cslib` package itself as a dependency) just by running the build here. It is likely
 that the actual linter/shake will find more.
 
-## Observed precedents (investigated on 2026-07-10)
-
-Zulip is an SPA — the threads cannot be read with a simple fetch (only the page
-shell is returned without login). What happened was reconstructed from the comments on the
-GitHub PRs, which link to and summarize the discussions.
-
-**Not every large contribution goes through a formal prior Zulip discussion.** PRs such as
-[#400](https://github.com/leanprover/cslib/pull/400) (complexity theory) and
-[#404](https://github.com/leanprover/cslib/pull/404) (cryptography, draft) —
-new areas, with no overlap with Mathlib — were opened directly as PRs (one
-of them as a draft), with no visible prior coordination thread. The technical
-discussion (API design, motivation, related third-party PRs) happened
-entirely in the comments of the PR itself, iteratively.
-
-**When there was a real prior Zulip discussion, it was because the area is contentious.**
-[PR #503](https://github.com/leanprover/cslib/pull/503) ("basic graph
-definitions") is the opposite case: it generated a
-[dedicated Zulip thread](https://leanprover.zulipchat.com/#narrow/channel/513188-CSLib/topic/New.20graph.20definitions)
-because it deliberately diverges from Mathlib's graph definitions, and there was
-a competing PR (#427) with a different approach. A reviewer went as far as
-writing "I really do not feel that the Zulip thread has converged on
-accepting this PR" — months later (thread from May, still unmerged in
-July), with `CHANGES_REQUESTED` from one maintainer and `APPROVED` from another at the
-same time. There is also a recurring online CSLib meeting besides
-Zulip — one of the maintainers explicitly asked that the meeting summary
-be posted back to the Zulip thread, "especially when there is already
-an ongoing thread".
-
-**Pattern of the PR itself**, taken from `#503`: it opens with a **Design** section
-explaining the choices and comparing them with alternatives (Mathlib, competing
-PR) — not just "what" but "why this way and not the other". This
-matters more for a contentious area, but is a good habit in any case.
-
-**Governance structure** (`GOVERNANCE.md`): steering committee (vision/
-funding) + maintainer team, with a lead maintainer, technical leads,
-"area maintainers" owning specific areas (currently: lambda calculus,
-algorithms/data structures, logic, CI/CD), and reviewers. There is currently no
-obvious area maintainer for "models of concurrency" other than
-Fabrizio Montesi himself (author of CCS) — it is worth addressing the proposal to him or to the
-general channel, not to a specific "Petri nets" person.
-
-**Practical conclusion for us**: Petri nets do not compete with anything existing in
-Mathlib or CSLib (confirmed: no issue/PR mentioning "petri"), so the most
-likely scenario is that of #400/#404 — open with a lean proposal (our
-`PROPOSAL.md` already serves) and let the technical iteration happen in the PR
-comments, without waiting for a formal Zulip consensus before writing more code.
-It is still worth posting `PROPOSAL.md` — it is quick and cheap, and covers the recommendation
-in `CONTRIBUTING.md` — but it is not the bottleneck I expected before looking at the
-actual precedents.
-
 ## Before opening the PR
 
 - [ ] **Coordinate first.** `CONTRIBUTING.md` explicitly asks for prior
       discussion (Zulip or issue) for "new foundational frameworks" before
-      investing in a full PR — `PTNet` qualifies, but see "Observed
-      precedents" above: in practice, for an area with no overlap/dispute
-      such as Petri nets, this tends to be quick, not a long blocker.
+      investing in a full PR — `PTNet` qualifies.
       Draft in [`PROPOSAL.md`](./PROPOSAL.md), not posted yet.
 - [ ] Check that there is no existing issue/PR on Petri nets in CSLib — checked
       via `gh issue/pr list --repo leanprover/cslib --search "petri"` on
