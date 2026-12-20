@@ -8,6 +8,7 @@ module
 
 public import Cslib.Init
 public import Mathlib.Data.Nat.Basic
+public import Mathlib.Order.Basic
 
 /-!
 # Place/Transition Nets (P/T Nets)
@@ -19,11 +20,13 @@ concurrent and distributed computation introduced by Carl Adam Petri.
 
 - `Marking P` is the type of markings of a P/T net with places of type `P`,
   representing a distribution of tokens across places as a function `P → ℕ`.
-- `PTNet P T` is a P/T net with places of type `P` and transitions of type `T`,
+- `WeightedNet P T` is a P/T net with places of type `P` and transitions of type `T`,
   described by pre- and post-condition weight functions.
-- `PTNet.Enabled N M t` states that transition `t` is enabled in marking `M` under net `N`.
-- `PTNet.fire N M t` is the marking obtained by firing transition `t` from `M` in `N`.
-- `PTNet.Reachable N M₀ M` states that `M` is reachable from `M₀` by a finite sequence of
+- `WeightedNet.Enabled N M t` states that transition `t` is enabled in marking `M` under net `N`.
+- `WeightedNet.firingResult N M t` is the marking obtained by firing transition `t` from `M`
+  in `N`.
+- `WeightedNet.Fires N M t M'` states that `t` is enabled in `M` and firing it yields `M'`.
+- `WeightedNet.ReachableInd N M₀ M` states that `M` is reachable from `M₀` by a finite sequence of
   enabled firings.
 
 ## References
@@ -46,95 +49,104 @@ abbrev Marking (P : Type u) := P → ℕ
 pre- and post-condition weight functions specifying how many tokens each transition
 consumes from and produces in each place. -/
 @[ext]
-structure PTNet (P : Type u) (T : Type v) where
+structure WeightedNet (P : Type u) (T : Type v) where
   /-- Pre-condition weights: number of tokens consumed from each place per transition. -/
-  pre : T → P → ℕ
+  pre : P → T → ℕ
   /-- Post-condition weights: number of tokens produced in each place per transition. -/
-  post : T → P → ℕ
+  post : P → T → ℕ
 
-namespace PTNet
+namespace WeightedNet
 
-variable {P : Type u} {T : Type v} (N : PTNet P T)
+variable {P : Type u} {T : Type v} (N : WeightedNet P T)
 
 /-- Transition `t` is enabled in marking `M` if every place holds at least as many
 tokens as required by the pre-condition weight. -/
 abbrev Enabled (M : Marking P) (t : T) : Prop :=
-  ∀ p, N.pre t p ≤ M p
+  ∀ p, N.pre p t ≤ M p
 
 /-- Firing transition `t` in marking `M` produces a new marking by consuming
-`N.pre t p` tokens and producing `N.post t p` tokens at each place `p`.
+`N.pre p t` tokens and producing `N.post p t` tokens at each place `p`.
 
-Note: natural number subtraction is used; enabledness (`Enabled`) ensures `M p ≥ N.pre t p`,
+Note: natural number subtraction is used; enabledness (`Enabled`) ensures `M p ≥ N.pre p t`,
 guaranteeing no underflow at enabled transitions. -/
-def fire (M : Marking P) (t : T) : Marking P :=
-  fun p => M p - N.pre t p + N.post t p
+def firingResult (M : Marking P) (t : T) : Marking P :=
+  fun p => M p - N.pre p t + N.post p t
 
 /-! ## Lemmas -/
 
-/-- Unfolds `fire` at a single place. -/
+/-- Unfolds `firingResult` at a single place. -/
 @[simp]
-theorem fire_apply (M : Marking P) (t : T) (p : P) :
-    N.fire M t p = M p - N.pre t p + N.post t p := rfl
+theorem firingResult_apply (M : Marking P) (t : T) (p : P) :
+    N.firingResult M t p = M p - N.pre p t + N.post p t := rfl
 
 /-- Unfolds `Enabled` as token sufficiency at each place. -/
 @[simp]
 theorem enabled_iff (M : Marking P) (t : T) :
-    N.Enabled M t ↔ ∀ p, N.pre t p ≤ M p := Iff.rfl
+    N.Enabled M t ↔ ∀ p, N.pre p t ≤ M p := Iff.rfl
 
 /-- When `t` is enabled, the pre-condition is satisfied at every individual place. -/
 theorem Enabled.pre_le {M : Marking P} {t : T} (h : N.Enabled M t) (p : P) :
-    N.pre t p ≤ M p := h p
+    N.pre p t ≤ M p := h p
 
 /-- Enabledness is monotone: adding tokens to a marking preserves enabledness. -/
-theorem Enabled.mono {M M' : Marking P} {t : T}
-    (h : N.Enabled M t) (hle : ∀ p, M p ≤ M' p) : N.Enabled M' t :=
+theorem Enabled.mono {N : WeightedNet P T} {M M' : Marking P} {t : T}
+    (h : N.Enabled M t) (hle : M ≤ M') : N.Enabled M' t :=
   fun p => Nat.le_trans (h p) (hle p)
 
 /-- A transition whose pre-condition is zero everywhere is always enabled. -/
-theorem enabled_of_pre_zero {t : T} (h : ∀ p, N.pre t p = 0) (M : Marking P) :
+theorem enabled_of_pre_zero {t : T} (h : ∀ p, N.pre p t = 0) (M : Marking P) :
     N.Enabled M t :=
   fun p => by simp [h p]
 
 /-- When `t` is enabled, the number of tokens at `p` after firing satisfies
-`(N.fire M t) p + N.pre t p = M p + N.post t p`. -/
+`(N.firingResult M t) p + N.pre p t = M p + N.post p t`. -/
 theorem fire_token_balance {M : Marking P} {t : T}
     (h : N.Enabled M t) (p : P) :
-    N.fire M t p + N.pre t p = M p + N.post t p := by
-  simp only [fire_apply]
+    N.firingResult M t p + N.pre p t = M p + N.post p t := by
+  simp only [firingResult_apply]
   have hp := h p
   omega
 
+/-- `N.Fires M t M'` holds if `t` is enabled in `M` and firing it yields `M'`. -/
+def Fires (M : Marking P) (t : T) (M' : Marking P) : Prop :=
+  N.Enabled M t ∧ ∀ p, M' p = N.firingResult M t p
+
+/-- The target of a firing is `firingResult`. -/
+theorem Fires.eq_firingResult {N : WeightedNet P T} {M M' : Marking P} {t : T}
+    (h : N.Fires M t M') : M' = N.firingResult M t :=
+  funext h.2
+
 /-! ## Reachability -/
 
-/-- `N.Reachable M₀ M` holds if marking `M` is reachable from `M₀` by a finite
+/-- `N.ReachableInd M₀ M` holds if marking `M` is reachable from `M₀` by a finite
 (possibly empty) sequence of enabled firings in net `N`. -/
-inductive Reachable (N : PTNet P T) : Marking P → Marking P → Prop where
+inductive ReachableInd (N : WeightedNet P T) : Marking P → Marking P → Prop where
   /-- Every marking is reachable from itself (zero firings). -/
-  | refl : N.Reachable M M
-  /-- If `t` is enabled in `M` and `M'` is reachable from `fire M t`,
+  | refl : N.ReachableInd M M
+  /-- If `t` is enabled in `M` and `M'` is reachable from `firingResult M t`,
   then `M'` is reachable from `M`. -/
   | step {M : Marking P} {t : T} {M' : Marking P}
       (hen : N.Enabled M t)
-      (h   : N.Reachable (N.fire M t) M') : N.Reachable M M'
+      (h   : N.ReachableInd (N.firingResult M t) M') : N.ReachableInd M M'
 
-namespace Reachable
+namespace ReachableInd
 
-variable {N : PTNet P T}
+variable {N : WeightedNet P T}
 
 /-- A single enabled firing yields reachability in one step. -/
 theorem single {M : Marking P} {t : T} (h : N.Enabled M t) :
-    N.Reachable M (N.fire M t) :=
+    N.ReachableInd M (N.firingResult M t) :=
   .step h .refl
 
 /-- Reachability is transitive. -/
 theorem trans {M₁ M₂ M₃ : Marking P}
-    (h₁ : N.Reachable M₁ M₂) (h₂ : N.Reachable M₂ M₃) : N.Reachable M₁ M₃ := by
+    (h₁ : N.ReachableInd M₁ M₂) (h₂ : N.ReachableInd M₂ M₃) : N.ReachableInd M₁ M₃ := by
   induction h₁ with
   | refl        => exact h₂
   | step hen _ ih => exact .step hen (ih h₂)
 
-end Reachable
+end ReachableInd
 
-end PTNet
+end WeightedNet
 
 end Cslib.PetriNet

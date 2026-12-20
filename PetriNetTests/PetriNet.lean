@@ -6,7 +6,7 @@ Authors: Luis Henrique Costa Neto
 import PetriNet.Semantics
 
 /-!
-# Tests for `PTNet`, `Enabled`, `fire`, `Reachable`, and LTS semantics.
+# Tests for `WeightedNet`, `Enabled`, `firingResult`, `ReachableInd`, and LTS semantics.
 
 Two concrete nets are used: `loopNet` (single-place self-loop) and `transferNet`
 (two-place token transfer).
@@ -15,11 +15,11 @@ Two concrete nets are used: `loopNet` (single-place self-loop) and `transferNet`
 namespace CslibTests
 
 open Cslib.PetriNet
-open Cslib.PetriNet.PTNet
+open Cslib.PetriNet.WeightedNet
 
 /-! ### loopNet: single place `Unit`, single transition `Unit` -/
 
-def loopNet : PTNet Unit Unit where
+def loopNet : WeightedNet Unit Unit where
   pre  _ _ := 1
   post _ _ := 1
 
@@ -27,46 +27,46 @@ def loopNet : PTNet Unit Unit where
 example : loopNet.Enabled (fun _ => 1) () := by decide
 
 -- Firing the loop transition preserves the token count.
-example : loopNet.fire (fun _ => 1) () = fun _ => 1 := by
+example : loopNet.firingResult (fun _ => 1) () = fun _ => 1 := by
   funext p; cases p; simp [loopNet]
 
 -- Token balance at the single place.
 example (p : Unit) :
-    loopNet.fire (fun _ => 1) () p + loopNet.pre () p =
-    (fun _ => 1 : Marking Unit) p + loopNet.post () p := by
+    loopNet.firingResult (fun _ => 1) () p + loopNet.pre p () =
+    (fun _ => 1 : Marking Unit) p + loopNet.post p () := by
   cases p; simp [loopNet]
 
 -- Enabledness is monotone: one token → two tokens still enables the transition.
 example : loopNet.Enabled (fun _ => 2) () :=
-  Enabled.mono loopNet (show loopNet.Enabled (fun _ => 1) () from by decide)
-    (fun p => by cases p; omega)
+  Enabled.mono (show loopNet.Enabled (fun _ => 1) () from by decide)
+    (fun _ => Nat.le_succ 1)
 
 -- The LTS transition holds between two equal markings.
-example : loopNet.toLTS.Tr (fun _ => 1) () (fun _ => 1) :=
-  ⟨by decide, by funext p; cases p; simp [loopNet]⟩
+example : loopNet.markingLTS.Tr (fun _ => 1) () (fun _ => 1) :=
+  ⟨by decide, fun p => by cases p; simp [loopNet]⟩
 
 -- The LTS of loopNet is deterministic.
-example : loopNet.toLTS.Deterministic := inferInstance
+example : loopNet.markingLTS.Deterministic := inferInstance
 
 -- A single enabled firing yields reachability in one step.
-example : loopNet.Reachable (fun _ => 1) (loopNet.fire (fun _ => 1) ()) :=
-  Reachable.single (t := ()) (by decide)
+example : loopNet.ReachableInd (fun _ => 1) (loopNet.firingResult (fun _ => 1) ()) :=
+  ReachableInd.single (t := ()) (by decide)
 
 -- Reachability is transitive.
-example : loopNet.Reachable (fun _ => 1) (fun _ => 1) := by
-  have hfire : loopNet.fire (fun _ => 1) () = fun _ => 1 := by
+example : loopNet.ReachableInd (fun _ => 1) (fun _ => 1) := by
+  have hfire : loopNet.firingResult (fun _ => 1) () = fun _ => 1 := by
     funext p; cases p; simp [loopNet]
-  have step : loopNet.Reachable (fun _ => 1) (fun _ => 1) :=
-    hfire ▸ Reachable.single (t := ()) (by decide)
+  have step : loopNet.ReachableInd (fun _ => 1) (fun _ => 1) :=
+    hfire ▸ ReachableInd.single (t := ()) (by decide)
   exact step.trans step
 
 /-! ### transferNet: two places `Bool`, single transition `Unit` -/
 
 /-- A net with source place `false` and destination place `true`.
 The single transition consumes one token from `false` and produces one in `true`. -/
-def transferNet : PTNet Bool Unit where
-  pre  _ | false => 1 | true => 0
-  post _ | false => 0 | true => 1
+def transferNet : WeightedNet Bool Unit where
+  pre  | false, _ => 1 | true, _ => 0
+  post | false, _ => 0 | true, _ => 1
 
 def initMark : Marking Bool
   | false => 1
@@ -83,25 +83,25 @@ example : transferNet.Enabled initMark () := by decide
 example : ¬ transferNet.Enabled (fun _ => 0) () := by decide
 
 -- Firing moves the token from source to destination.
-example : transferNet.fire initMark () = targetMark := by decide
+example : transferNet.firingResult initMark () = targetMark := by decide
 
 -- Token balance at the source place.
 example :
-    transferNet.fire initMark () false + transferNet.pre () false =
-    initMark false + transferNet.post () false := by decide
+    transferNet.firingResult initMark () false + transferNet.pre false () =
+    initMark false + transferNet.post false () := by decide
 
 -- The target marking is reachable from the initial marking.
-example : transferNet.Reachable initMark targetMark := by
-  have hfire : transferNet.fire initMark () = targetMark := by decide
-  exact hfire ▸ Reachable.single (t := ()) (by decide)
+example : transferNet.ReachableInd initMark targetMark := by
+  have hfire : transferNet.firingResult initMark () = targetMark := by decide
+  exact hfire ▸ ReachableInd.single (t := ()) (by decide)
 
 -- Equivalence with LTS reachability.
-example : transferNet.toLTS.CanReach initMark targetMark := by
-  rw [← reachable_iff_canReach]
-  have hfire : transferNet.fire initMark () = targetMark := by decide
-  exact hfire ▸ Reachable.single (t := ()) (by decide)
+example : transferNet.markingLTS.CanReach initMark targetMark := by
+  rw [← reachableInd_iff_canReach]
+  have hfire : transferNet.firingResult initMark () = targetMark := by decide
+  exact hfire ▸ ReachableInd.single (t := ()) (by decide)
 
 -- The LTS of transferNet is deterministic.
-example : transferNet.toLTS.Deterministic := inferInstance
+example : transferNet.markingLTS.Deterministic := inferInstance
 
 end CslibTests

@@ -42,17 +42,17 @@ def eosStateRel (m : EOSMarking E) (m' : Marking (EOSPlaces E)) : Prop :=
 place. -/
 theorem eosEquivNet_fire_eq (m : EOSMarking E) (a : EOSAction k E.T_sys E.T_obj)
     (ha : a.Valid E) :
-    (eosEquivNet E).fire (eosToPTMarking E m) ⟨a, ha⟩ = eosToPTMarking E (a.fire E m) := by
+    (eosEquivNet E).firingResult (eosToPTMarking E m) ⟨a, ha⟩ = eosToPTMarking E (a.fire E m) := by
   funext p
   obtain ⟨p, i⟩ | p | ⟨i, p⟩ := p
-  · simp only [PTNet.fire, eosEquivNet, eosToPTMarking, EOSAction.fire]
+  · simp only [WeightedNet.firingResult, eosEquivNet, eosToPTMarking, EOSAction.fire]
     by_cases hij : i = a.netIdx
     · subst hij
       cases a.tSys <;> simp [TauOr.weight]
     · simp [hij]
-  · simp only [PTNet.fire, eosEquivNet, eosToPTMarking, EOSAction.fire]
+  · simp only [WeightedNet.firingResult, eosEquivNet, eosToPTMarking, EOSAction.fire]
     cases a.tSys <;> simp [TauOr.weight]
-  · simp only [PTNet.fire, eosEquivNet, eosToPTMarking, EOSAction.fire]
+  · simp only [WeightedNet.firingResult, eosEquivNet, eosToPTMarking, EOSAction.fire]
     by_cases hij : i = a.netIdx
     · subst hij
       rw [Function.update_self]
@@ -65,7 +65,7 @@ P/T net. -/
 theorem eosEquivNet_enabled_iff (m : EOSMarking E) (a : EOSAction k E.T_sys E.T_obj)
     (ha : a.Valid E) :
     (eosEquivNet E).Enabled (eosToPTMarking E m) ⟨a, ha⟩ ↔ a.Enabled E m := by
-  simp only [PTNet.Enabled, EOSAction.Enabled, SysEnabled, ObjEnabled]
+  simp only [WeightedNet.Enabled, EOSAction.Enabled, SysEnabled, ObjEnabled]
   constructor
   · intro h
     refine ⟨?_, ?_⟩
@@ -110,7 +110,7 @@ theorem eosEquivNet_enabled_iff (m : EOSMarking E) (a : EOSAction k E.T_sys E.T_
 /-- **Main theorem.** The relation `eosStateRel E` is a bisimulation between the LTS of the
 EOS and the LTS of its equivalent P/T net. -/
 theorem eos_bisimulation :
-    Cslib.LTS.IsBisimulation (eosToLTS E) (PTNet.toLTS (eosEquivNet E)) (eosStateRel E) := by
+    Cslib.LTS.IsBisimulation (eosToLTS E) (eosEquivNet E).markingLTS (eosStateRel E) := by
   intro m m' hrel a
   obtain ⟨a, ha⟩ := a
   subst hrel
@@ -118,11 +118,12 @@ theorem eos_bisimulation :
   · rintro n ⟨hen, hfire⟩
     refine ⟨eosToPTMarking E n, ⟨?_, ?_⟩, rfl⟩
     · exact (eosEquivNet_enabled_iff E m a ha).mpr hen
-    · rw [eosEquivNet_fire_eq E m a ha, hfire]
-  · rintro n' ⟨hen', hfire'⟩
-    refine ⟨a.fire E m, ⟨(eosEquivNet_enabled_iff E m a ha).mp hen', rfl⟩, ?_⟩
+    · intro p
+      rw [eosEquivNet_fire_eq E m a ha, hfire]
+  · rintro n' hfires
+    refine ⟨a.fire E m, ⟨(eosEquivNet_enabled_iff E m a ha).mp hfires.1, rfl⟩, ?_⟩
     change n' = eosToPTMarking E (a.fire E m)
-    rw [← hfire', eosEquivNet_fire_eq E m a ha]
+    rw [hfires.eq_firingResult, eosEquivNet_fire_eq E m a ha]
 
 /-- The translation of markings is injective. -/
 theorem eosToPTMarking_injective (m₁ m₂ : EOSMarking E) :
