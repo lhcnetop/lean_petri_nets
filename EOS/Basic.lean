@@ -139,7 +139,7 @@ def ValidAction := {a : E.Action // a.Valid}
 a step `(R, M) →a (R', M')` iff the valid action `a` is enabled in `(R, M)` and `(R', M')`
 is the result of firing it. -/
 def toLTS : LTS E.Marking E.ValidAction where
-  Tr M a M' := a.1.Enabled M ∧ a.1.fire M = M'
+  Tr M a M' := a.val.Enabled M ∧ a.val.fire M = M'
 
 /-- The places of the equivalent P/T net: one copy of each object place per object net,
 the black token places, and the places of all object nets. -/
@@ -157,9 +157,10 @@ def toPTMarking (m : E.Marking) : PetriNet.Marking E.Places
 def equivWeight (ws : E.Pob ⊕ E.Pbt → Option E.Tsys → ℕ)
     (wo : (i : Fin k) → E.Pobj i → Option (E.Tobj i) → ℕ) :
     E.Places → E.ValidAction → ℕ
-  | .inl (p, i), a => if i = a.1.netIdx then ws (.inl p) a.1.tSys else 0
-  | .inr (.inl p), a => ws (.inr p) a.1.tSys
-  | .inr (.inr ⟨i, p⟩), a => if h : i = a.1.netIdx then wo a.1.netIdx (h ▸ p) a.1.tObj else 0
+  | .inl (p, i), a => if i = a.val.netIdx then ws (.inl p) a.val.tSys else 0
+  | .inr (.inl p), a => ws (.inr p) a.val.tSys
+  | .inr (.inr ⟨i, p⟩), a =>
+    if h : i = a.val.netIdx then wo a.val.netIdx (h ▸ p) a.val.tObj else 0
 
 /-- The equivalent P/T net, whose transitions are the valid actions. -/
 def equivNet : WeightedNet E.Places E.ValidAction where

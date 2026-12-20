@@ -42,24 +42,26 @@ def StateRel (m : E.Marking) (m' : PetriNet.Marking E.Places) : Prop :=
 
 /-- Firing an action in the equivalent net corresponds to firing it in the EOS. -/
 theorem equivNet_firingResult (m : E.Marking) (a : E.ValidAction) :
-    E.equivNet.firingResult (E.toPTMarking m) a = E.toPTMarking (a.1.fire m) := by
+    E.equivNet.firingResult (E.toPTMarking m) a = E.toPTMarking (a.val.fire m) := by
   obtain ⟨⟨tSys, j, tObj⟩, ha⟩ := a
   funext p
   rcases p with ⟨p, i⟩ | p | ⟨i, p⟩
   · by_cases h : i = j
     · subst h
-      simp [toPTMarking, equivNet, equivWeight, Action.fire, SysMarking.proj]
-    · simp [toPTMarking, equivNet, equivWeight, Action.fire, h]
-  · simp [toPTMarking, equivNet, equivWeight, Action.fire, SysMarking.proj]
+      simp [WeightedNet.firingResult, toPTMarking, equivNet, equivWeight, Action.fire,
+          SysMarking.proj]
+    · simp [WeightedNet.firingResult, toPTMarking, equivNet, equivWeight, Action.fire, h]
+  · simp [WeightedNet.firingResult, toPTMarking, equivNet, equivWeight, Action.fire,
+      SysMarking.proj]
   · by_cases h : i = j
     · subst h
-      simp [toPTMarking, equivNet, equivWeight, Action.fire]
-    · simp [toPTMarking, equivNet, equivWeight, Action.fire, h]
+      simp [WeightedNet.firingResult, toPTMarking, equivNet, equivWeight, Action.fire]
+    · simp [WeightedNet.firingResult, toPTMarking, equivNet, equivWeight, Action.fire, h]
 
 /-- An action is enabled in the EOS iff it is enabled, as a transition, in the equivalent
 P/T net. -/
 theorem equivNet_enabled_iff (m : E.Marking) (a : E.ValidAction) :
-    E.equivNet.Enabled (E.toPTMarking m) a ↔ a.1.Enabled m := by
+    E.equivNet.Enabled (E.toPTMarking m) a ↔ a.val.Enabled m := by
   obtain ⟨⟨tSys, j, tObj⟩, ha⟩ := a
   constructor
   · intro h
@@ -88,11 +90,11 @@ theorem isBisimulation_stateRel :
   subst hrel
   constructor
   · rintro n ⟨hen, rfl⟩
-    refine ⟨E.toPTMarking (a.1.fire m), ⟨?_, fun p => ?_⟩, rfl⟩
+    refine ⟨E.toPTMarking (a.val.fire m), ⟨?_, fun p => ?_⟩, rfl⟩
     · exact (E.equivNet_enabled_iff m a).mpr hen
     · rw [E.equivNet_firingResult m a]
   · rintro n' hfires
-    refine ⟨a.1.fire m, ⟨(E.equivNet_enabled_iff m a).mp hfires.1, rfl⟩, ?_⟩
+    refine ⟨a.val.fire m, ⟨(E.equivNet_enabled_iff m a).mp hfires.1, rfl⟩, ?_⟩
     rw [StateRel, hfires.eq_firingResult, E.equivNet_firingResult m a]
 
 /-- The translation of markings is injective. -/
