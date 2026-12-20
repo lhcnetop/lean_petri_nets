@@ -99,13 +99,16 @@ structure Action where
 
 variable {E}
 
-/-- An action is valid if, when both `t̂` and `t` are transitions, the pair belongs to the
-interaction relation. When one of them is `τ`, the action is always valid (transport or
-autonomous firing). -/
+/-- An action is valid if it is not empty and, following [Valk2004], transitions that take
+part in the interaction relation only fire together: `(t̂, j, t)` with both transitions needs
+the pair in `rho`, `(t̂, j, τ)` (transport) needs `t̂` not to interact, and `(τ, j, t)`
+(autonomous firing) needs `t` not to interact. -/
 def Action.Valid (a : E.Action) : Prop :=
   match a.tSys, a.tObj with
   | some tHat, some t => (tHat, ⟨a.netIdx, t⟩) ∈ E.rho
-  | _, _ => True
+  | some tHat, none => ∀ t', (tHat, t') ∉ E.rho
+  | none, some t => ∀ tHat', (tHat', ⟨a.netIdx, t⟩) ∉ E.rho
+  | none, none => False
 
 /-- Action `a` is enabled in `(R, M)` if `t` is enabled in object net `j` and `t̂` is enabled
 in the system net restricted to references to `j`. -/
