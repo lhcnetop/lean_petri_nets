@@ -9,6 +9,7 @@ module
 public import Cslib.Init
 public import Mathlib.Data.Nat.Basic
 public import Mathlib.Order.Basic
+public import Mathlib.Data.Fintype.Basic
 
 /-!
 # Place/Transition Nets (P/T Nets)
@@ -60,8 +61,11 @@ variable {P : Type u} {T : Type v} (N : WeightedNet P T)
 
 /-- Transition `t` is enabled in marking `M` if every place holds at least as many
 tokens as required by the pre-condition weight. -/
-abbrev Enabled (M : Marking P) (t : T) : Prop :=
+def Enabled (M : Marking P) (t : T) : Prop :=
   ∀ p, N.pre p t ≤ M p
+
+instance [Fintype P] (M : Marking P) (t : T) : Decidable (N.Enabled M t) :=
+  inferInstanceAs (Decidable (∀ p, N.pre p t ≤ M p))
 
 /-- Firing transition `t` in marking `M` produces a new marking by consuming
 `N.pre p t` tokens and producing `N.post p t` tokens at each place `p`.
@@ -79,7 +83,6 @@ theorem firingResult_apply (M : Marking P) (t : T) (p : P) :
     N.firingResult M t p = M p - N.pre p t + N.post p t := rfl
 
 /-- Unfolds `Enabled` as token sufficiency at each place. -/
-@[simp]
 theorem enabled_iff (M : Marking P) (t : T) :
     N.Enabled M t ↔ ∀ p, N.pre p t ≤ M p := Iff.rfl
 
