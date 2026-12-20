@@ -13,7 +13,7 @@ public import Mathlib.Data.Finset.Basic
 # Elementary Object Systems (EOS) under reference semantics
 
 This file formalizes Elementary Object Systems (EOS) under reference semantics and the
-construction of an equivalent P/T net, on top of `Cslib.PetriNet.PTNet`.
+construction of an equivalent P/T net, on top of `Cslib.PetriNet.WeightedNet`.
 
 It follows the definitions of L. H. Costa Neto and E. H. Haeusler, *On the Observational
 Equivalence of Object Petri Nets and Place/Transition Nets*, which originate in Chapter 4
@@ -132,8 +132,8 @@ def EOSValidAction (E : EOS k) := {a : EOSAction k E.T_sys E.T_obj // a.Valid E}
 
 /-- The equivalent P/T net, whose transitions are the valid actions
 [`defn:eos_eq_ptnet`]. -/
-def eosEquivNet (E : EOS k) : PTNet (EOSPlaces E) (EOSValidAction E) where
-  pre := fun ⟨a, _⟩ p =>
+def eosEquivNet (E : EOS k) : WeightedNet (EOSPlaces E) (EOSValidAction E) where
+  pre := fun p ⟨a, _⟩ =>
     match (p : EOSPlaces E) with
     | Sum.inl (p, i) =>
         if i = a.netIdx then
@@ -151,7 +151,7 @@ def eosEquivNet (E : EOS k) : PTNet (EOSPlaces E) (EOSValidAction E) where
           | .tau => 0
           | .some t => E.preObj a.netIdx t (h ▸ p)
         else 0
-  post := fun ⟨a, _⟩ p =>
+  post := fun p ⟨a, _⟩ =>
     match (p : EOSPlaces E) with
     | Sum.inl (p, i) =>
         if i = a.netIdx then
@@ -184,7 +184,7 @@ def EOSAction.Enabled (E : EOS k) (M : EOSMarking E) (a : EOSAction k E.T_sys E.
 
 /-- The marking `(R', M')` obtained by firing action `a` from `(R, M)` [`defn:action`].
 It is only meaningful when `a` is enabled in `M` (otherwise natural number subtraction
-truncates at `0`, as in `PTNet.fire`). -/
+truncates at `0`, as in `WeightedNet.firingResult`). -/
 def EOSAction.fire (E : EOS k) (M : EOSMarking E) (a : EOSAction k E.T_sys E.T_obj) :
     EOSMarking E where
   sys :=

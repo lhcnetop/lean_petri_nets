@@ -16,7 +16,8 @@ EOS under reference semantics is bisimilar to its flattened P/T net
 - `EOS/Equivalence.lean` — enabling and firing correspondence lemmas and the
   proof of `eos_bisimulation`.
 - `PetriNet/Basic.lean`, `PetriNet/Semantics.lean` — a minimal P/T net core
-  (`Marking`, `PTNet`, `Enabled`, `fire`, `Reachable`, `PTNet.toLTS`) used by the
+  (`Marking`, `WeightedNet`, `Enabled`, `firingResult`, `Fires`, `ReachableInd`,
+  `WeightedNet.markingLTS`) used by the
   EOS part.
 - `PetriNetTests/PetriNet.lean` — small concrete tests for the P/T net core.
 
