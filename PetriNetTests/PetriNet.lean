@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luis Henrique Costa Neto
 -/
 import PetriNet.Semantics
+import PetriNet.Multiset
 
 /-!
 # Tests for `WeightedNet`, `Enabled`, `firingResult`, `ReachableInd`, and LTS semantics.
@@ -103,5 +104,12 @@ example : transferNet.markingLTS.CanReach initMark targetMark := by
 
 -- The LTS of transferNet is deterministic.
 example : transferNet.markingLTS.Deterministic := inferInstance
+
+-- As a multiset, the initial marking holds one token in the source place.
+example : (Marking.equivMultiset initMark).count false = 1 := by simp [initMark]
+
+-- The order on markings matches multiset inclusion.
+example : Marking.equivMultiset targetMark ≤ Marking.equivMultiset (fun _ => 1) :=
+  Marking.equivMultiset_le_iff.mpr fun p => by cases p <;> decide
 
 end CslibTests
