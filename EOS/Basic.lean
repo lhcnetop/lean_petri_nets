@@ -53,11 +53,11 @@ structure EOS (k : ℕ) where
   Tsys : Type u
   /-- The system net. -/
   sys : WeightedNet (Pob ⊕ Pbt) Tsys
-  /-- Places of object net `i`. -/
+  /-- Places of the object net `i`. -/
   Pobj : Fin k → Type u
-  /-- Transitions of object net `i`. -/
+  /-- Transitions of the object net `i`. -/
   Tobj : Fin k → Type u
-  /-- Object net `i`. -/
+  /-- The object net `i`. -/
   obj : (i : Fin k) → WeightedNet (Pobj i) (Tobj i)
   /-- The interaction relation: synchronised pairs of system and object net transitions. -/
   rho : Set (Tsys × Σ i, Tobj i)
@@ -79,7 +79,7 @@ object net. -/
 structure Marking where
   /-- The system net marking `R`. -/
   sys : E.SysMarking
-  /-- The marking `M i` of object net `i`. -/
+  /-- The marking `M i` of the object net `i`. -/
   obj : (i : Fin k) → PetriNet.Marking (E.Pobj i)
 
 variable {E}
