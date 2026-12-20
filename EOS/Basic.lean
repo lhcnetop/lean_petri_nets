@@ -146,12 +146,6 @@ the black token places, and the places of all object nets. -/
 def Places : Type _ :=
   (E.Pob × Fin k) ⊕ E.Pbt ⊕ Σ i, E.Pobj i
 
-/-- The marking of the equivalent P/T net corresponding to an EOS marking. -/
-def toPTMarking (m : E.Marking) : PetriNet.Marking E.Places
-  | .inl (p, i) => m.sys.ob p i
-  | .inr (.inl p) => m.sys.bt p
-  | .inr (.inr ⟨i, p⟩) => m.obj i p
-
 /-- The weights of the equivalent net, built from the weights `ws` of the system net and
 `wo i` of object net `i` (both extended with `τ`). -/
 def equivWeight (ws : E.Pob ⊕ E.Pbt → Option E.Tsys → ℕ)
@@ -166,6 +160,12 @@ def equivWeight (ws : E.Pob ⊕ E.Pbt → Option E.Tsys → ℕ)
 def equivNet : WeightedNet E.Places E.ValidAction where
   pre := E.equivWeight E.sys.withTau.pre fun i => (E.obj i).withTau.pre
   post := E.equivWeight E.sys.withTau.post fun i => (E.obj i).withTau.post
+
+/-- The marking of the equivalent P/T net corresponding to an EOS marking. -/
+def toPTMarking (m : E.Marking) : PetriNet.Marking E.Places
+  | .inl (p, i) => m.sys.ob p i
+  | .inr (.inl p) => m.sys.bt p
+  | .inr (.inr ⟨i, p⟩) => m.obj i p
 
 end EOS
 
