@@ -6,20 +6,22 @@ and of their equivalence with Place/Transition nets, built on
 
 The main result, from Chapter 4 of the author's master's dissertation, is that an
 EOS under reference semantics is bisimilar to its flattened P/T net
-(`Dissertation.eos_bisimulation`, stated with `Cslib.LTS.IsBisimulation`).
+(`Cslib.PetriNet.EOS.isBisimulation_stateRel`, stated with `Cslib.LTS.IsBisimulation`).
 
 ## Contents
 
-- `EOS/Basic.lean` — EOS definitions, valid actions (interaction relation `rho`),
-  enabling and firing rules, the induced `LTS`, the flattened P/T net
-  `eosEquivNet` and the marking translation `eosToPTMarking`.
+- `EOS/Basic.lean` — EOS definitions (system and object nets as `WeightedNet`s),
+  valid actions (interaction relation `rho`), enabling and firing rules, the induced
+  `LTS`, the flattened P/T net `EOS.equivNet` and the marking translation
+  `EOS.toPTMarking`.
 - `EOS/Equivalence.lean` — enabling and firing correspondence lemmas and the
-  proof of `eos_bisimulation`.
+  proof of `EOS.isBisimulation_stateRel`.
 - `PetriNet/Basic.lean`, `PetriNet/Semantics.lean` — a minimal P/T net core
   (`Marking`, `WeightedNet`, `Enabled`, `firingResult`, `Fires`, `ReachableInd`,
   `WeightedNet.markingLTS`) used by the
   EOS part.
-- `PetriNetTests/PetriNet.lean` — small concrete tests for the P/T net core.
+- `PetriNet/Multiset.lean` — markings as multisets of places.
+- `PetriNetTests/` — small concrete tests for the P/T net core and for EOS.
 
 No `sorry`.
 

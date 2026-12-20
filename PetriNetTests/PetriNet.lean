@@ -39,7 +39,7 @@ example (p : Unit) :
 
 -- Enabledness is monotone: one token → two tokens still enables the transition.
 example : loopNet.Enabled (fun _ => 2) () :=
-  Enabled.mono (show loopNet.Enabled (fun _ => 1) () from by decide)
+  Enabled.mono (by decide : loopNet.Enabled (fun _ => 1) ())
     (fun _ => Nat.le_succ 1)
 
 -- The LTS transition holds between two equal markings.

@@ -12,128 +12,96 @@ public import Cslib.Foundations.Semantics.LTS.Bisimulation
 /-!
 # Equivalence of EOS under reference semantics and P/T nets
 
-**Main theorem.** For every EOS `E` under reference semantics, the relation between an EOS
-marking and its equivalent marking in the P/T net `eosEquivNet E` is a bisimulation between
-the labelled transition systems they generate, with identical labels on both sides.
+For every EOS `E` under reference semantics, relating an EOS marking to its translation in
+the P/T net `E.equivNet` is a bisimulation between the labelled transition systems they
+generate, with the same labels on both sides.
 
 ## Main statements
 
-- `eosEquivNet_enabled_iff`: an action is enabled in the EOS iff the corresponding
-  transition is enabled in the equivalent net.
-- `eosEquivNet_fire_eq`: firing commutes with the translation of markings.
-- `eos_bisimulation`: the main theorem.
-- `eosToPTMarking_injective`: the translation of markings is injective.
+- `EOS.equivNet_enabled_iff`: an action is enabled in the EOS iff it is enabled, as a
+  transition, in the equivalent net.
+- `EOS.equivNet_firingResult`: firing commutes with the translation of markings.
+- `EOS.isBisimulation_stateRel`: the main theorem.
+- `EOS.toPTMarking_injective`: the translation of markings is injective.
+
+## References
+
+* [R. Valk, *Object Petri Nets: Using the Nets-within-Nets Paradigm*][Valk2004]
 -/
 
 @[expose] public section
 
-namespace Dissertation
-
-open Cslib.PetriNet
+namespace Cslib.PetriNet.EOS
 
 variable {k : ℕ} (E : EOS k)
 
 /-- An EOS marking and a marking of the equivalent P/T net are related iff the latter is
 the translation of the former. -/
-def eosStateRel (m : EOSMarking E) (m' : Marking (EOSPlaces E)) : Prop :=
-  m' = eosToPTMarking E m
+def StateRel (m : E.Marking) (m' : PetriNet.Marking E.Places) : Prop :=
+  m' = E.toPTMarking m
 
-/-- Firing an action in the equivalent net corresponds to firing it in the EOS, place by
-place. -/
-theorem eosEquivNet_fire_eq (m : EOSMarking E) (a : EOSAction k E.T_sys E.T_obj)
-    (ha : a.Valid E) :
-    (eosEquivNet E).firingResult (eosToPTMarking E m) ⟨a, ha⟩ = eosToPTMarking E (a.fire E m) := by
+/-- Firing an action in the equivalent net corresponds to firing it in the EOS. -/
+theorem equivNet_firingResult (m : E.Marking) (a : E.ValidAction) :
+    E.equivNet.firingResult (E.toPTMarking m) a = E.toPTMarking (a.1.fire m) := by
+  obtain ⟨⟨tSys, j, tObj⟩, ha⟩ := a
   funext p
-  obtain ⟨p, i⟩ | p | ⟨i, p⟩ := p
-  · simp only [WeightedNet.firingResult, eosEquivNet, eosToPTMarking, EOSAction.fire]
-    by_cases hij : i = a.netIdx
-    · subst hij
-      cases a.tSys <;> simp [TauOr.weight]
-    · simp [hij]
-  · simp only [WeightedNet.firingResult, eosEquivNet, eosToPTMarking, EOSAction.fire]
-    cases a.tSys <;> simp [TauOr.weight]
-  · simp only [WeightedNet.firingResult, eosEquivNet, eosToPTMarking, EOSAction.fire]
-    by_cases hij : i = a.netIdx
-    · subst hij
-      rw [Function.update_self]
-      cases a.tObj <;> simp [TauOr.weight]
-    · rw [Function.update_of_ne hij]
-      simp [hij]
+  rcases p with ⟨p, i⟩ | p | ⟨i, p⟩
+  · by_cases h : i = j
+    · subst h
+      simp [toPTMarking, equivNet, equivWeight, Action.fire, SysMarking.proj]
+    · simp [toPTMarking, equivNet, equivWeight, Action.fire, h]
+  · simp [toPTMarking, equivNet, equivWeight, Action.fire, SysMarking.proj]
+  · by_cases h : i = j
+    · subst h
+      simp [toPTMarking, equivNet, equivWeight, Action.fire]
+    · simp [toPTMarking, equivNet, equivWeight, Action.fire, h]
 
 /-- An action is enabled in the EOS iff it is enabled, as a transition, in the equivalent
 P/T net. -/
-theorem eosEquivNet_enabled_iff (m : EOSMarking E) (a : EOSAction k E.T_sys E.T_obj)
-    (ha : a.Valid E) :
-    (eosEquivNet E).Enabled (eosToPTMarking E m) ⟨a, ha⟩ ↔ a.Enabled E m := by
-  simp only [WeightedNet.Enabled, EOSAction.Enabled, SysEnabled, ObjEnabled]
+theorem equivNet_enabled_iff (m : E.Marking) (a : E.ValidAction) :
+    E.equivNet.Enabled (E.toPTMarking m) a ↔ a.1.Enabled m := by
+  obtain ⟨⟨tSys, j, tObj⟩, ha⟩ := a
   constructor
   · intro h
-    refine ⟨?_, ?_⟩
-    · cases ha' : a.tObj with
-      | tau => trivial
-      | some t =>
-        intro p
-        have := h (Sum.inr (Sum.inr ⟨a.netIdx, p⟩))
-        simpa [eosEquivNet, eosToPTMarking, ha'] using this
-    · cases ha' : a.tSys with
-      | tau => trivial
-      | some tHat =>
-        refine ⟨fun p => ?_, fun p => ?_⟩
-        · have := h (Sum.inl (p, a.netIdx))
-          simpa [eosEquivNet, eosToPTMarking, ha'] using this
-        · have := h (Sum.inr (Sum.inl p))
-          simpa [eosEquivNet, eosToPTMarking, ha'] using this
+    refine ⟨fun p => ?_, fun p => ?_⟩
+    · simpa [toPTMarking, equivNet, equivWeight] using h (.inr (.inr ⟨j, p⟩))
+    · rcases p with p | p
+      · simpa [toPTMarking, equivNet, equivWeight, SysMarking.proj] using h (.inl (p, j))
+      · simpa [toPTMarking, equivNet, equivWeight, SysMarking.proj] using h (.inr (.inl p))
   · rintro ⟨hobj, hsys⟩ p
-    obtain ⟨p, i⟩ | p | ⟨i, p⟩ := p
-    · by_cases hij : i = a.netIdx
-      · subst hij
-        simp only [eosEquivNet, eosToPTMarking]
-        revert hsys
-        cases a.tSys with
-        | tau => intro _; simp
-        | some tHat => intro hsys; exact hsys.1 p
-      · simp [hij, eosEquivNet, eosToPTMarking]
-    · simp only [eosEquivNet, eosToPTMarking]
-      revert hsys
-      cases a.tSys with
-      | tau => intro _; simp
-      | some tHat => intro hsys; exact hsys.2 p
-    · by_cases hij : i = a.netIdx
-      · subst hij
-        simp only [eosEquivNet, eosToPTMarking]
-        revert hobj
-        cases a.tObj with
-        | tau => intro _; simp
-        | some t => intro hobj; exact hobj p
-      · simp [hij, eosEquivNet, eosToPTMarking]
+    rcases p with ⟨p, i⟩ | p | ⟨i, p⟩
+    · by_cases h : i = j
+      · subst h
+        simpa [toPTMarking, equivNet, equivWeight, SysMarking.proj] using hsys (.inl p)
+      · simp [toPTMarking, equivNet, equivWeight, h]
+    · simpa [toPTMarking, equivNet, equivWeight, SysMarking.proj] using hsys (.inr p)
+    · by_cases h : i = j
+      · subst h
+        simpa [toPTMarking, equivNet, equivWeight] using hobj p
+      · simp [toPTMarking, equivNet, equivWeight, h]
 
-/-- **Main theorem.** The relation `eosStateRel E` is a bisimulation between the LTS of the
-EOS and the LTS of its equivalent P/T net. -/
-theorem eos_bisimulation :
-    Cslib.LTS.IsBisimulation (eosToLTS E) (eosEquivNet E).markingLTS (eosStateRel E) := by
+/-- **Main theorem.** `E.StateRel` is a bisimulation between the LTS of the EOS and the LTS
+of its equivalent P/T net. -/
+theorem isBisimulation_stateRel :
+    LTS.IsBisimulation E.toLTS E.equivNet.markingLTS E.StateRel := by
   intro m m' hrel a
-  obtain ⟨a, ha⟩ := a
   subst hrel
   constructor
-  · rintro n ⟨hen, hfire⟩
-    refine ⟨eosToPTMarking E n, ⟨?_, ?_⟩, rfl⟩
-    · exact (eosEquivNet_enabled_iff E m a ha).mpr hen
-    · intro p
-      rw [eosEquivNet_fire_eq E m a ha, hfire]
+  · rintro n ⟨hen, rfl⟩
+    refine ⟨E.toPTMarking (a.1.fire m), ⟨?_, fun p => ?_⟩, rfl⟩
+    · exact (E.equivNet_enabled_iff m a).mpr hen
+    · rw [E.equivNet_firingResult m a]
   · rintro n' hfires
-    refine ⟨a.fire E m, ⟨(eosEquivNet_enabled_iff E m a ha).mp hfires.1, rfl⟩, ?_⟩
-    change n' = eosToPTMarking E (a.fire E m)
-    rw [hfires.eq_firingResult, eosEquivNet_fire_eq E m a ha]
+    refine ⟨a.1.fire m, ⟨(E.equivNet_enabled_iff m a).mp hfires.1, rfl⟩, ?_⟩
+    rw [StateRel, hfires.eq_firingResult, E.equivNet_firingResult m a]
 
 /-- The translation of markings is injective. -/
-theorem eosToPTMarking_injective (m₁ m₂ : EOSMarking E) :
-    eosToPTMarking E m₁ = eosToPTMarking E m₂ → m₁ = m₂ := by
-  intro h
-  obtain ⟨⟨ob₁, bt₁⟩, obj₁⟩ := m₁
-  obtain ⟨⟨ob₂, bt₂⟩, obj₂⟩ := m₂
-  have hob : ob₁ = ob₂ := funext fun p => funext fun i => congrFun h (Sum.inl (p, i))
-  have hbt : bt₁ = bt₂ := funext fun p => congrFun h (Sum.inr (Sum.inl p))
-  have hobjf : obj₁ = obj₂ := funext fun i => funext fun p => congrFun h (Sum.inr (Sum.inr ⟨i, p⟩))
-  subst hob; subst hbt; subst hobjf; rfl
+theorem toPTMarking_injective : Function.Injective E.toPTMarking := by
+  rintro ⟨⟨ob₁, bt₁⟩, obj₁⟩ ⟨⟨ob₂, bt₂⟩, obj₂⟩ h
+  have hob : ob₁ = ob₂ := funext fun p => funext fun i => congrFun h (.inl (p, i))
+  have hbt : bt₁ = bt₂ := funext fun p => congrFun h (.inr (.inl p))
+  have hobj : obj₁ = obj₂ := funext fun i => funext fun p => congrFun h (.inr (.inr ⟨i, p⟩))
+  subst hob hbt hobj
+  rfl
 
-end Dissertation
+end Cslib.PetriNet.EOS
