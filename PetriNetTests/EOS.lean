@@ -30,9 +30,6 @@ def syncEOS : EOS 1 where
 /-- The synchronised action `(t̂, 0, t)`. -/
 def syncAction : syncEOS.Action := ⟨some (), 0, some ()⟩
 
-/-- The autonomous action `(τ, 0, t)`: object net `0` fires `t` on its own. -/
-def autoAction : syncEOS.Action := ⟨none, 0, some ()⟩
-
 theorem syncAction_valid : syncAction.Valid := Set.mem_singleton _
 
 /-- One reference to object net `0` in the object place, one token in the object net. -/
@@ -56,15 +53,19 @@ example : ∃ n, syncEOS.equivNet.markingLTS.Tr (syncEOS.toPTMarking syncMarking
   let ⟨n, h, _⟩ := (syncEOS.isBisimulation_stateRel rfl _).1 _ syncStep
   ⟨n, h⟩
 
--- An action with `τ` is always valid, and here it is enabled.
-example : autoAction.Valid := trivial
+-- The object transition interacts, so it cannot fire on its own.
+example : ¬ (⟨none, 0, some ()⟩ : syncEOS.Action).Valid :=
+  fun h => h () (Set.mem_singleton _)
 
-example : autoAction.Enabled syncMarking := by
-  refine ⟨fun _ => ?_, fun _ => ?_⟩ <;>
-    simp [WeightedNet.withTau, autoAction, syncEOS, syncMarking]
+-- The empty action is not valid.
+example : ¬ (⟨none, 0, none⟩ : syncEOS.Action).Valid := id
 
 -- Without the interaction pair, the synchronised action is not valid.
 example : ¬ (⟨some (), 0, some ()⟩ : ({ syncEOS with rho := ∅ } : EOS 1).Action).Valid :=
   Set.notMem_empty _
+
+-- Without the interaction pair, the object transition can fire on its own.
+example : (⟨none, 0, some ()⟩ : ({ syncEOS with rho := ∅ } : EOS 1).Action).Valid :=
+  fun _ => Set.notMem_empty _
 
 end CslibTests
