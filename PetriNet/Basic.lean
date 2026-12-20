@@ -84,7 +84,8 @@ theorem enabled_iff (M : Marking P) (t : T) :
     N.Enabled M t ↔ ∀ p, N.pre p t ≤ M p := Iff.rfl
 
 /-- When `t` is enabled, the pre-condition is satisfied at every individual place. -/
-theorem Enabled.pre_le {M : Marking P} {t : T} (h : N.Enabled M t) (p : P) :
+theorem Enabled.pre_le {N : WeightedNet P T} {M : Marking P} {t : T}
+    (h : N.Enabled M t) (p : P) :
     N.pre p t ≤ M p := h p
 
 /-- Enabledness is monotone: adding tokens to a marking preserves enabledness. -/
