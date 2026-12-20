@@ -6,7 +6,8 @@ Authors: Luis Henrique Costa Neto
 
 module
 
-public import EOS.Basic
+public import EOS.Semantics
+public import PetriNet.Semantics
 public import Cslib.Foundations.Semantics.LTS.Bisimulation
 
 /-!
