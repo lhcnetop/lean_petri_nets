@@ -43,7 +43,7 @@ theorem syncAction_enabled : syncAction.Enabled syncMarking := by
   refine ⟨fun _ => ?_, fun p => ?_⟩
   · simp [WeightedNet.withTau, syncAction, syncEOS, syncMarking]
   · rcases p with _ | ⟨⟨⟩⟩
-    simp [WeightedNet.withTau, SysMarking.proj, syncAction, syncEOS, syncMarking]
+    exact le_rfl
 
 /-- The synchronised action is a step of the EOS. -/
 theorem syncStep : syncEOS.toLTS.Tr syncMarking ⟨syncAction, syncAction_valid⟩
