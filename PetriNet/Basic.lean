@@ -31,8 +31,7 @@ concurrent and distributed computation introduced by Carl Adam Petri.
 
 ## References
 
-* [W. Reisig, *Petri Nets: An Introduction*][Reisig1985]
-* [J.L. Peterson, *Petri Net Theory and the Modeling of Systems*][Peterson1981]
+* [T. Murata, *Petri Nets: Properties, Analysis and Applications*][Murata1989]
 -/
 
 @[expose] public section
