@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 Luis Henrique Costa Neto. All rights reserved.
+Copyright (c) 2026 Luis Henrique Costa Neto, Edward Hermann Haeusler. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Luis Henrique Costa Neto
+Authors: Luis Henrique Costa Neto, Edward Hermann Haeusler
 -/
 
 module
@@ -20,16 +20,16 @@ both sides.
 
 ## Main definitions
 
-- `EOS.equivNet E`: the equivalent P/T net.
-- `EOS.toPTMarking E`: the translation of EOS markings into markings of that net.
+- `EOS.Ref.equivNet E`: the equivalent P/T net.
+- `EOS.Ref.toPTMarking E`: the translation of EOS markings into markings of that net.
 
 ## Main statements
 
-- `EOS.equivNet_enabled_iff`: an action is enabled in the EOS iff it is enabled, as a
+- `EOS.Ref.equivNet_enabled_iff`: an action is enabled in the EOS iff it is enabled, as a
   transition, in the equivalent net.
-- `EOS.equivNet_firingResult`: firing commutes with the translation of markings.
-- `EOS.isBisimulation_stateRel`: the main theorem.
-- `EOS.toPTMarking_injective`: the translation of markings is injective.
+- `EOS.Ref.equivNet_firingResult`: firing commutes with the translation of markings.
+- `EOS.Ref.isBisimulation_stateRel`: the main theorem.
+- `EOS.Ref.toPTMarking_injective`: the translation of markings is injective.
 
 ## References
 
@@ -38,9 +38,9 @@ both sides.
 
 @[expose] public section
 
-namespace Cslib.PetriNet.EOS
+namespace Cslib.PetriNet.EOS.Ref
 
-variable {k : ℕ} (E : EOS k)
+variable {k : ℕ} (E : EOS.Ref k)
 
 /-- The places of the equivalent P/T net: one copy of each object place per object net,
 the black token places, and the places of all object nets. -/
@@ -139,4 +139,4 @@ theorem toPTMarking_injective : Function.Injective E.toPTMarking := by
   subst hob hbt hobj
   rfl
 
-end Cslib.PetriNet.EOS
+end Cslib.PetriNet.EOS.Ref
