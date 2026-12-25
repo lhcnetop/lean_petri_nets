@@ -15,9 +15,9 @@ transition `t̂` and the object net transition `t` both consume and produce one 
 
 namespace CslibTests
 
-open Cslib PetriNet EOS
+open Cslib PetriNet EOS.Ref
 
-def syncEOS : EOS 1 where
+def syncEOS : EOS.Ref 1 where
   Pob := Unit
   Pbt := Empty
   Tsys := Unit
@@ -61,11 +61,11 @@ example : ¬ (⟨none, 0, some ()⟩ : syncEOS.Action).Valid :=
 example : ¬ (⟨none, 0, none⟩ : syncEOS.Action).Valid := id
 
 -- Without the interaction pair, the synchronised action is not valid.
-example : ¬ (⟨some (), 0, some ()⟩ : ({ syncEOS with rho := ∅ } : EOS 1).Action).Valid :=
+example : ¬ (⟨some (), 0, some ()⟩ : ({ syncEOS with rho := ∅ } : EOS.Ref 1).Action).Valid :=
   Set.notMem_empty _
 
 -- Without the interaction pair, the object transition can fire on its own.
-example : (⟨none, 0, some ()⟩ : ({ syncEOS with rho := ∅ } : EOS 1).Action).Valid :=
+example : (⟨none, 0, some ()⟩ : ({ syncEOS with rho := ∅ } : EOS.Ref 1).Action).Valid :=
   fun _ => Set.notMem_empty _
 
 end CslibTests

@@ -17,10 +17,10 @@ under reference semantics: their structure, markings, actions, and enabling and 
 
 ## Main definitions
 
-- `EOS k`: an EOS with `k` object nets; the system net and the object nets are `WeightedNet`s.
-- `EOS.Marking E`: a marking `(R, M)` of `E` under reference semantics.
-- `EOS.Action`, `EOS.Action.Valid`, `EOS.Action.Enabled`, `EOS.Action.fire`: actions, their
-  enabling and firing rules.
+- `EOS.Ref k`: an EOS with `k` object nets; the system net and the object nets are `WeightedNet`s.
+- `EOS.Ref.Marking E`: a marking `(R, M)` of `E` under reference semantics.
+- `EOS.Ref.Action`, `EOS.Ref.Action.Valid`, `EOS.Ref.Action.Enabled`, `EOS.Ref.Action.fire`:
+  actions, their enabling and firing rules.
 
 ## References
 
@@ -39,8 +39,8 @@ def WeightedNet.withTau {P T : Type*} (N : WeightedNet P T) : WeightedNet P (Opt
   pre p t := t.elim 0 (N.pre p)
   post p t := t.elim 0 (N.post p)
 
-/-- An Elementary Object System with `k` object nets. -/
-structure EOS (k : ℕ) where
+/-- An Elementary Object System with `k` object nets, under reference semantics. -/
+structure EOS.Ref (k : ℕ) where
   /-- Object places of the system net, which hold references to object nets. -/
   Pob : Type u
   /-- Black token places of the system net. -/
@@ -58,9 +58,9 @@ structure EOS (k : ℕ) where
   /-- The interaction relation: synchronised pairs of system and object net transitions. -/
   rho : Set (Tsys × Σ i, Tobj i)
 
-namespace EOS
+namespace EOS.Ref
 
-variable {k : ℕ} (E : EOS k)
+variable {k : ℕ} (E : EOS.Ref k)
 
 /-- A marking of the system net under reference semantics: each object place holds a
 multiset of object net indices, each black token place a number of tokens. -/
@@ -134,6 +134,6 @@ variable (E)
 labels neither of the EOS nor of the equivalent net. -/
 def ValidAction := {a : E.Action // a.Valid}
 
-end EOS
+end EOS.Ref
 
 end Cslib.PetriNet
