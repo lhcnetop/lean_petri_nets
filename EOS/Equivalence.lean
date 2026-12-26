@@ -14,22 +14,22 @@ public import Cslib.Foundations.Semantics.LTS.Bisimulation
 # Equivalence of EOS under reference semantics and P/T nets
 
 This file constructs, for every EOS `E` under reference semantics, an equivalent P/T net
-`E.equivNet`, and shows that relating an EOS marking to its translation in that net is a
+`equivNet E`, and shows that relating an EOS marking to its translation in that net is a
 bisimulation between the labelled transition systems they generate, with the same labels on
 both sides.
 
 ## Main definitions
 
-- `EOS.Ref.equivNet E`: the equivalent P/T net.
-- `EOS.Ref.toPTMarking E`: the translation of EOS markings into markings of that net.
+- `ElemObjSys.Ref.equivNet E`: the equivalent P/T net.
+- `ElemObjSys.Ref.toPTMarking`: the translation of EOS markings into markings of that net.
 
 ## Main statements
 
-- `EOS.Ref.equivNet_enabled_iff`: an action is enabled in the EOS iff it is enabled, as a
+- `ElemObjSys.Ref.equivNet_enabled_iff`: an action is enabled in the EOS iff it is enabled, as a
   transition, in the equivalent net.
-- `EOS.Ref.equivNet_firingResult`: firing commutes with the translation of markings.
-- `EOS.Ref.isBisimulation_stateRel`: the main theorem.
-- `EOS.Ref.toPTMarking_injective`: the translation of markings is injective.
+- `ElemObjSys.Ref.equivNet_firingResult`: firing commutes with the translation of markings.
+- `ElemObjSys.Ref.isBisimulation_stateRel`: the main theorem.
+- `ElemObjSys.Ref.toPTMarking_injective`: the translation of markings is injective.
 
 ## References
 
@@ -38,44 +38,56 @@ both sides.
 
 @[expose] public section
 
-namespace Cslib.PetriNet.EOS.Ref
+namespace Cslib.PetriNet.ElemObjSys.Ref
 
-variable {k : ℕ} (E : EOS.Ref k)
+variable {Pob Pbt Tsys Iobj : Type*} {Pobj Tobj : Iobj → Type*}
 
 /-- The places of the equivalent P/T net: one copy of each object place per object net,
 the black token places, and the places of all object nets. -/
-def Places : Type _ :=
-  (E.Pob × Fin k) ⊕ E.Pbt ⊕ Σ i, E.Pobj i
-
-/-- The weights of the equivalent net, built from the weights `ws` of the system net and
-`wo i` of object net `i` (both extended with `τ`). -/
-def equivWeight (ws : E.Pob ⊕ E.Pbt → Option E.Tsys → ℕ)
-    (wo : (i : Fin k) → E.Pobj i → Option (E.Tobj i) → ℕ) :
-    E.Places → E.ValidAction → ℕ
-  | .inl (p, i), a => if i = a.val.netIdx then ws (.inl p) a.val.tSys else 0
-  | .inr (.inl p), a => ws (.inr p) a.val.tSys
-  | .inr (.inr ⟨i, p⟩), a =>
-    if h : i = a.val.netIdx then wo a.val.netIdx (h ▸ p) a.val.tObj else 0
-
-/-- The equivalent P/T net, whose transitions are the valid actions. -/
-def equivNet : WeightedNet E.Places E.ValidAction where
-  pre := E.equivWeight E.sys.withTau.pre fun i => (E.obj i).withTau.pre
-  post := E.equivWeight E.sys.withTau.post fun i => (E.obj i).withTau.post
+def Places (Pob Pbt : Type*) {Iobj : Type*} (Pobj : Iobj → Type*) : Type _ :=
+  (Pob × Iobj) ⊕ Pbt ⊕ Σ i, Pobj i
 
 /-- The marking of the equivalent P/T net corresponding to an EOS marking. -/
-def toPTMarking (m : E.Marking) : PetriNet.Marking E.Places
+def toPTMarking (m : Marking Pob Pbt Pobj) : PetriNet.Marking (Places Pob Pbt Pobj)
   | .inl (p, i) => m.sys.ob p i
   | .inr (.inl p) => m.sys.bt p
   | .inr (.inr ⟨i, p⟩) => m.obj i p
 
 /-- An EOS marking and a marking of the equivalent P/T net are related iff the latter is
 the translation of the former. -/
-def StateRel (m : E.Marking) (m' : PetriNet.Marking E.Places) : Prop :=
-  m' = E.toPTMarking m
+def StateRel (m : Marking Pob Pbt Pobj) (m' : PetriNet.Marking (Places Pob Pbt Pobj)) : Prop :=
+  m' = toPTMarking m
+
+/-- The translation of markings is injective. -/
+theorem toPTMarking_injective :
+    Function.Injective (toPTMarking : Marking Pob Pbt Pobj → _) := by
+  rintro ⟨⟨ob₁, bt₁⟩, obj₁⟩ ⟨⟨ob₂, bt₂⟩, obj₂⟩ h
+  have hob : ob₁ = ob₂ := funext fun p => funext fun i => congrFun h (.inl (p, i))
+  have hbt : bt₁ = bt₂ := funext fun p => congrFun h (.inr (.inl p))
+  have hobj : obj₁ = obj₂ := funext fun i => funext fun p => congrFun h (.inr (.inr ⟨i, p⟩))
+  subst hob hbt hobj
+  rfl
+
+variable [DecidableEq Iobj] (E : ElemObjSys Pob Pbt Tsys Iobj Pobj Tobj)
+
+/-- The weights of the equivalent net, built from the weights `ws` of the system net and
+`wo i` of object net `i` (both extended with `τ`). -/
+def equivWeight (ws : Pob ⊕ Pbt → Option Tsys → ℕ)
+    (wo : (i : Iobj) → Pobj i → Option (Tobj i) → ℕ) :
+    Places Pob Pbt Pobj → ValidAction E → ℕ
+  | .inl (p, i), a => if i = a.val.netIdx then ws (.inl p) a.val.tSys else 0
+  | .inr (.inl p), a => ws (.inr p) a.val.tSys
+  | .inr (.inr ⟨i, p⟩), a =>
+    if h : i = a.val.netIdx then wo a.val.netIdx (h ▸ p) a.val.tObj else 0
+
+/-- The equivalent P/T net, whose transitions are the valid actions. -/
+def equivNet : WeightedNet (Places Pob Pbt Pobj) (ValidAction E) where
+  pre := equivWeight E E.sys.withTau.pre fun i => (E.obj i).withTau.pre
+  post := equivWeight E E.sys.withTau.post fun i => (E.obj i).withTau.post
 
 /-- Firing an action in the equivalent net corresponds to firing it in the EOS. -/
-theorem equivNet_firingResult (m : E.Marking) (a : E.ValidAction) :
-    E.equivNet.firingResult (E.toPTMarking m) a = E.toPTMarking (a.val.fire m) := by
+theorem equivNet_firingResult (m : Marking Pob Pbt Pobj) (a : ValidAction E) :
+    (equivNet E).firingResult (toPTMarking m) a = toPTMarking (a.val.fire E m) := by
   obtain ⟨⟨tSys, j, tObj⟩, ha⟩ := a
   funext p
   rcases p with ⟨p, i⟩ | p | ⟨i, p⟩
@@ -93,8 +105,8 @@ theorem equivNet_firingResult (m : E.Marking) (a : E.ValidAction) :
 
 /-- An action is enabled in the EOS iff it is enabled, as a transition, in the equivalent
 P/T net. -/
-theorem equivNet_enabled_iff (m : E.Marking) (a : E.ValidAction) :
-    E.equivNet.Enabled (E.toPTMarking m) a ↔ a.val.Enabled m := by
+theorem equivNet_enabled_iff (m : Marking Pob Pbt Pobj) (a : ValidAction E) :
+    (equivNet E).Enabled (toPTMarking m) a ↔ a.val.Enabled E m := by
   obtain ⟨⟨tSys, j, tObj⟩, ha⟩ := a
   constructor
   · intro h
@@ -115,28 +127,19 @@ theorem equivNet_enabled_iff (m : E.Marking) (a : E.ValidAction) :
         simpa [toPTMarking, equivNet, equivWeight] using hobj p
       · simp [toPTMarking, equivNet, equivWeight, h]
 
-/-- **Main theorem.** `E.StateRel` is a bisimulation between the LTS of the EOS and the LTS
+/-- **Main theorem.** `StateRel` is a bisimulation between the LTS of the EOS and the LTS
 of its equivalent P/T net. -/
 theorem isBisimulation_stateRel :
-    LTS.IsBisimulation E.toLTS E.equivNet.markingLTS E.StateRel := by
+    LTS.IsBisimulation (toLTS E) (equivNet E).markingLTS StateRel := by
   intro m m' hrel a
   subst hrel
   constructor
   · rintro n ⟨hen, rfl⟩
-    refine ⟨E.toPTMarking (a.val.fire m), ⟨?_, fun p => ?_⟩, rfl⟩
-    · exact (E.equivNet_enabled_iff m a).mpr hen
-    · rw [E.equivNet_firingResult m a]
+    refine ⟨toPTMarking (a.val.fire E m), ⟨?_, fun p => ?_⟩, rfl⟩
+    · exact (equivNet_enabled_iff E m a).mpr hen
+    · rw [equivNet_firingResult E m a]
   · rintro n' hfires
-    refine ⟨a.val.fire m, ⟨(E.equivNet_enabled_iff m a).mp hfires.1, rfl⟩, ?_⟩
-    rw [StateRel, hfires.eq_firingResult, E.equivNet_firingResult m a]
+    refine ⟨a.val.fire E m, ⟨(equivNet_enabled_iff E m a).mp hfires.1, rfl⟩, ?_⟩
+    rw [StateRel, hfires.eq_firingResult, equivNet_firingResult E m a]
 
-/-- The translation of markings is injective. -/
-theorem toPTMarking_injective : Function.Injective E.toPTMarking := by
-  rintro ⟨⟨ob₁, bt₁⟩, obj₁⟩ ⟨⟨ob₂, bt₂⟩, obj₂⟩ h
-  have hob : ob₁ = ob₂ := funext fun p => funext fun i => congrFun h (.inl (p, i))
-  have hbt : bt₁ = bt₂ := funext fun p => congrFun h (.inr (.inl p))
-  have hobj : obj₁ = obj₂ := funext fun i => funext fun p => congrFun h (.inr (.inr ⟨i, p⟩))
-  subst hob hbt hobj
-  rfl
-
-end Cslib.PetriNet.EOS.Ref
+end Cslib.PetriNet.ElemObjSys.Ref

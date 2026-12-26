@@ -15,57 +15,55 @@ transition `t̂` and the object net transition `t` both consume and produce one 
 
 namespace CslibTests
 
-open Cslib PetriNet EOS.Ref
+open Cslib PetriNet ElemObjSys.Ref
 
-def syncEOS : EOS.Ref 1 where
-  Pob := Unit
-  Pbt := Empty
-  Tsys := Unit
+def syncEOS : ElemObjSys Unit Empty Unit (Fin 1) (fun _ => Unit) (fun _ => Unit) where
   sys := ⟨fun _ _ => 1, fun _ _ => 1⟩
-  Pobj _ := Unit
-  Tobj _ := Unit
   obj _ := ⟨fun _ _ => 1, fun _ _ => 1⟩
   rho := {((), ⟨0, ()⟩)}
 
-/-- The synchronised action `(t̂, 0, t)`. -/
-def syncAction : syncEOS.Action := ⟨some (), 0, some ()⟩
+/-- The actions of `syncEOS`. -/
+abbrev SyncAction := Action Unit (fun _ : Fin 1 => Unit)
 
-theorem syncAction_valid : syncAction.Valid := Set.mem_singleton _
+/-- The synchronised action `(t̂, 0, t)`. -/
+def syncAction : SyncAction := ⟨some (), 0, some ()⟩
+
+theorem syncAction_valid : syncAction.Valid syncEOS := Set.mem_singleton _
 
 /-- One reference to object net `0` in the object place, one token in the object net. -/
-def syncMarking : syncEOS.Marking :=
+def syncMarking : Marking Unit Empty (fun _ : Fin 1 => Unit) :=
   ⟨⟨fun _ _ => 1, Empty.elim⟩, fun _ _ => 1⟩
 
-theorem syncAction_enabled : syncAction.Enabled syncMarking := by
+theorem syncAction_enabled : syncAction.Enabled syncEOS syncMarking := by
   refine ⟨fun _ => ?_, fun p => ?_⟩
   · simp [WeightedNet.withTau, syncAction, syncEOS, syncMarking]
   · rcases p with _ | ⟨⟨⟩⟩
     exact le_rfl
 
 /-- The synchronised action is a step of the EOS. -/
-theorem syncStep : syncEOS.toLTS.Tr syncMarking ⟨syncAction, syncAction_valid⟩
-    (syncAction.fire syncMarking) :=
+theorem syncStep : (toLTS syncEOS).Tr syncMarking ⟨syncAction, syncAction_valid⟩
+    (syncAction.fire syncEOS syncMarking) :=
   ⟨syncAction_enabled, rfl⟩
 
 -- The bisimulation yields the matching step of the equivalent P/T net.
-example : ∃ n, syncEOS.equivNet.markingLTS.Tr (syncEOS.toPTMarking syncMarking)
+example : ∃ n, (equivNet syncEOS).markingLTS.Tr (toPTMarking syncMarking)
     ⟨syncAction, syncAction_valid⟩ n :=
-  let ⟨n, h, _⟩ := (syncEOS.isBisimulation_stateRel rfl _).1 _ syncStep
+  let ⟨n, h, _⟩ := (isBisimulation_stateRel syncEOS rfl _).1 _ syncStep
   ⟨n, h⟩
 
 -- The object transition interacts, so it cannot fire on its own.
-example : ¬ (⟨none, 0, some ()⟩ : syncEOS.Action).Valid :=
+example : ¬ (⟨none, 0, some ()⟩ : SyncAction).Valid syncEOS :=
   fun h => h () (Set.mem_singleton _)
 
 -- The empty action is not valid.
-example : ¬ (⟨none, 0, none⟩ : syncEOS.Action).Valid := id
+example : ¬ (⟨none, 0, none⟩ : SyncAction).Valid syncEOS := id
 
 -- Without the interaction pair, the synchronised action is not valid.
-example : ¬ (⟨some (), 0, some ()⟩ : ({ syncEOS with rho := ∅ } : EOS.Ref 1).Action).Valid :=
+example : ¬ (⟨some (), 0, some ()⟩ : SyncAction).Valid { syncEOS with rho := ∅ } :=
   Set.notMem_empty _
 
 -- Without the interaction pair, the object transition can fire on its own.
-example : (⟨none, 0, some ()⟩ : ({ syncEOS with rho := ∅ } : EOS.Ref 1).Action).Valid :=
+example : (⟨none, 0, some ()⟩ : SyncAction).Valid { syncEOS with rho := ∅ } :=
   fun _ => Set.notMem_empty _
 
 end CslibTests
